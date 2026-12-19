@@ -89,6 +89,34 @@ Vault blobs with no `vaults` row at all are listed separately — nothing regist
 Because it restores to a scratch prefix, this is safe to run any day, which is the point: an
 emergency-only procedure is one nobody has tested.
 
+### Run it so that it is recorded
+
+```
+vault-drill.sh
+```
+
+Same drill, one difference: it writes what happened to `/var/lib/plover-vault/vault-drill.last`, and
+a judge in the estate's disaster-recovery digest goes red when no passing drill has been recorded for
+90 days. Prefer it to `npm run vault:restore` for a routine drill.
+
+**Why a wrapper rather than a line in this file asking you to note the date.** Until 2026-12-19 the
+drill was hand-run with nothing anywhere recording when it last ran or whether it passed — so the
+deliverable this file opens by naming left no evidence, and the honest answer to "can this be
+restored?" was *somebody did that once*. Two acts means the second is the one that gets skipped, so
+the recording is not a second act: running the drill this way **is** the recording.
+
+It still needs `ORG_KEY_PASSPHRASE` exported in your own shell, and that is deliberate — the drill is
+run by a person on purpose, because a scheduled drill would mean the org passphrase sitting in a
+systemd unit's environment, which is the exposure `.github/workflows/snapshot.yml` was changed to
+remove from CI. The receipt carries four counts and a snapshot id and **nothing per-vault**: the
+per-vault lines name each vault's key and its owner, and those belong on your terminal, not in a
+file a digest reads.
+
+The script lives in the estate's context repository (`infra/factory/vault-drill.sh`) rather than
+here, because what reads its receipt is that repository's digest. It is not needed to *run* a drill —
+`npm run vault:restore` above is the drill, and this repository stays able to do its own backups with
+nothing of the estate installed.
+
 ## Retention and the alarm
 
 Retention is **30 snapshots**, pruned oldest-first at the end of each run. A snapshot directory with
