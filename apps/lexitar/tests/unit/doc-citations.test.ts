@@ -123,6 +123,8 @@ const KNOWN: Record<string, string> = {
     "the brief's own point: these are the files that never moved here, named so the agent stops looking",
   ".claude/agents/health-dash-explorer.md | vault-io.ts": "same sentence as ingest.ts above",
   ".claude/agents/health-dash-gatekeeper.md | gate.yml": "another repository's workflow, named as a topology this one deliberately lacks",
+  "apps/lexitar/BACKUP.md | infra/factory/vault-drill.sh":
+    "the estate's context repository, where the disaster-recovery digest that reads this drill's receipt also lives; BACKUP.md says in the same breath that it is not needed to RUN a drill, so a reader who cannot see it has lost nothing but the recording",
   "apps/lexitar/MEASUREMENT.md | METHOD.md": "dokimasia-rk's document, linked by URL rather than cited as a local path",
   "apps/lexitar/MEASUREMENT.md | pilos/CONTRIBUTING.md": "pablo-tech/pilos, another repository",
   "AGENTS.md | infra/retrieval/CONTRACT.md":
