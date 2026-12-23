@@ -89,15 +89,33 @@ Vault blobs with no `vaults` row at all are listed separately — nothing regist
 Because it restores to a scratch prefix, this is safe to run any day, which is the point: an
 emergency-only procedure is one nobody has tested.
 
+**From a workstation it still needs `PLOVER_ALLOW_LOCAL_VAULT_WRITE=1`**, and this file did not say
+so until 2026-12-23 — the first drill ever run was refused, and nothing above told the person at the
+terminal why. The scratch prefix is in the *live* bucket, so the restore is a live write, and
+`assertLiveWriteAllowed` (`scripts/vault-sync.ts:158`) refuses one from a workstation: `wrangler r2
+object put` has no conditional option, so a save a record's owner makes mid-write is lost silently,
+with nothing afterwards to show it happened. Nothing serializes these, so you are the serialization.
+`docs/OPS-LOCAL.md` has the full account; the short form is that confirming no owner is in a record
+right now is the acknowledgement the flag exists to extract, and it is not a formality.
+
+```
+PLOVER_ALLOW_LOCAL_VAULT_WRITE=1 npm run vault:restore -- --store prod
+```
+
 ### Run it so that it is recorded
 
 ```
-vault-drill.sh
+PLOVER_ALLOW_LOCAL_VAULT_WRITE=1 vault-drill.sh
 ```
 
 Same drill, one difference: it writes what happened to `/var/lib/plover-vault/vault-drill.last`, and
 a judge in the estate's disaster-recovery digest goes red when no passing drill has been recorded for
-90 days. Prefer it to `npm run vault:restore` for a routine drill.
+90 days. Prefer it to `npm run vault:restore` for a routine drill. The flag is the same
+acknowledgement as above and for the same reason — the wrapper passes its environment straight down.
+
+A drill the guard **refuses** is recorded as a refusal rather than as a failure, and the digest
+reports it as a skip: nothing was written and no vault was read, so the backup was not measured, and
+saying it failed would assert a backup defect that was never observed.
 
 **Why a wrapper rather than a line in this file asking you to note the date.** Until 2026-12-19 the
 drill was hand-run with nothing anywhere recording when it last ran or whether it passed — so the
