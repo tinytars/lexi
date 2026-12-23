@@ -105,12 +105,22 @@ deliverable this file opens by naming left no evidence, and the honest answer to
 restored?" was *somebody did that once*. Two acts means the second is the one that gets skipped, so
 the recording is not a second act: running the drill this way **is** the recording.
 
-It still needs `ORG_KEY_PASSPHRASE` exported in your own shell, and that is deliberate — the drill is
-run by a person on purpose, because a scheduled drill would mean the org passphrase sitting in a
-systemd unit's environment, which is the exposure `.github/workflows/snapshot.yml` was changed to
-remove from CI. The receipt carries four counts and a snapshot id and **nothing per-vault**: the
-per-vault lines name each vault's key and its owner, and those belong on your terminal, not in a
-file a digest reads.
+It needs `ORG_KEY_PASSPHRASE` the way every `vault:*` command does, and resolves it the same way:
+out of `health-dash.env` in the credential store, read by `scripts/load-creds.ts`, exactly as the
+opening of this file already says. Nothing has to be exported by hand. An exported value still wins
+where you mean to override one, which is what a key rotation needs.
+
+**It has no timer, and the reason is not the passphrase.** This said until 2026-12-23 that the
+passphrase had to be exported because a scheduled drill would otherwise put it in a systemd unit's
+environment. That was wrong twice over: the wrapper demanded a value the restore script would have
+resolved for itself, so the only thing the demand achieved was a person reading a secret off their
+own disk and pasting it into a terminal — and a unit running as that same person would resolve it
+from the same store anyway, so no export requirement could have prevented what it claimed to.
+
+What keeps the drill attended is what it does rather than what it needs. It decrypts real records,
+and it prints one line per vault naming that vault's key and its owner. Those belong on a terminal
+somebody is watching, which is also why the receipt carries four counts and a snapshot id and
+**nothing per-vault**.
 
 The script lives in the estate's context repository (`infra/factory/vault-drill.sh`) rather than
 here, because what reads its receipt is that repository's digest. It is not needed to *run* a drill —
