@@ -135,6 +135,14 @@ const KNOWN: Record<string, string> = {
   "apps/lexitar/docs/adr/0001-rewrite-applied-migration-0002.md | planning/lexi/remediate-published-key-material.md": "as above",
   "apps/lexitar/VAULT.md | npm run roster:rotate":
     "the row's own finding: the rotation CLI stayed in plover-code, and saying so is the point of the sentence",
+  "apps/lexitar/BACKUP.md | infra/factory/vault-watch.sh":
+    "the desk-side watcher that asks Cloudflare whether a fresh snapshot exists; it is in the context repository BY DESIGN, because a checker running inside the workflow it checks shares its subject's failure mode -- which is the whole sentence it is named in",
+  "apps/lexitar/BACKUP.md | vault-dr-check.sh":
+    "the check that reads that watcher's receipt, beside it in the context repository; its 36-hour window is named here because it is deliberately the SAME number as scripts/vault-snapshot-check.ts's, so the two cannot disagree about whether one backup is late",
+  "apps/lexitar/BACKUP.md | scripts/gh-estate-apply.sh":
+    "the only mechanism that asks GitHub whether this repository's own cron is still firing, and it cannot live here for the reason above",
+  "apps/lexitar/BACKUP.md | estate.yml":
+    "the workflow that runs it, weekly, in the context repository -- the number this document derives its ~9-day worst case from",
 
   // History: a document recording what was removed cannot be written without naming it.
   "apps/lexitar/BACKUP.md | tip-watch.yml": "names the workflow that was deleted; that is the record",
