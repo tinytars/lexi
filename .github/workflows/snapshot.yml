@@ -108,6 +108,18 @@ jobs:
       # that catches a job which exited 0 having written nothing. It is the alarm, and a hosted
       # runner cannot send a macOS notification, so the alarm here is the job going red. Do not
       # soften it with continue-on-error.
+      #
+      # THAT IS THE ALARM FOR A RUN THAT HAPPENED, and it is the whole of what this job can be.
+      # A job that does not run is never red: no step executes, nothing exits non-zero, and the
+      # notify-failure job beside it carries `contains(needs.*.result, 'failure')`, which is the
+      # same precondition one level up. A stopped schedule therefore reads here exactly like a
+      # healthy one. That is not a gap to close inside this workflow -- a checker running in the
+      # workflow it checks shares its subject's failure mode -- so what covers it is outside this
+      # repository, by design, and apps/lexitar/BACKUP.md names both mechanisms and what each one
+      # actually measures. Neither measures "the job ran": one asks Cloudflare whether a fresh
+      # object exists (worst case ~2.5 days to a person), the other asks GitHub whether this cron
+      # is still firing (worst case ~9 days). Both numbers are derived in BACKUP.md from the
+      # timers and windows that produce them, so neither is a figure typed here.
       - name: A fresh snapshot really exists
         working-directory: apps/lexitar
         run: npm run vault:snapshot:check
