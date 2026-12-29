@@ -122,6 +122,38 @@ posture `tip-watch.yml` takes: absence is the failure mode. Do not soften it wit
 `continue-on-error`. The hand-run script keeps its notification and its dated log under `.snapshot/`
 (gitignored).
 
+**That alarm is for a run that happened, and a job that does not run is never red.** No step
+executes, nothing exits non-zero, and `notify-failure` carries
+`if: always() && contains(needs.*.result, 'failure')` — the same precondition one level up. So a
+stopped schedule reads, from inside this repository, exactly like a healthy one. The paragraph above
+is true about what the alarm *is* and silent about the one thing it cannot see.
+
+**What covers that is deliberately outside this repository**, because a checker running inside the
+workflow it checks shares its subject's failure mode. Two mechanisms do, and **neither of them
+measures "the job ran"** — which is why both are named here with what they actually measure:
+
+| | Subject | Arms at | Reaches a person | Worst case |
+|---|---|---|---|---|
+| `infra/factory/vault-watch.sh` (`promontory-studio/plover-context`) | asks **Cloudflare** whether a fresh object exists in R2 — not GitHub, and not this workflow | the newest snapshot older than **36 h** (`vault-dr-check.sh`, matching this app's own `scripts/vault-snapshot-check.ts` `DEFAULT_MAX_AGE_HOURS` so the two cannot disagree) | the **daily** `plover-dr-digest` reading, as the `snapshot current` verdict | **~2½ days** |
+| `scripts/gh-estate-apply.sh`'s `check_schedule` (same repository) | asks **GitHub** whether this cron is still firing — the only one of the two that looks at the schedule itself | the last scheduled run older than **twice the cron's own interval**, i.e. 48 h for this daily one | the **weekly** `estate.yml` run, red, which opens an issue through `notify-failure` | **~9 days** |
+
+Both figures are derived rather than chosen, and the derivation is the part worth keeping:
+
+- **~2½ days.** A snapshot lands at T and the schedule then stops. The hourly desk reading
+  (`plover-vault-watch.timer`, `*-*-* *:25:00`) leaves the receipt at most **1 h** behind R2's truth;
+  the judge turns red once the newest object passes **36 h**; the digest
+  (`plover-dr-digest.timer`, `OnUnitActiveSec=1d`, `AccuracySec=30min`) surfaces that verdict up to
+  **24½ h** later. 36 + 1 + 24.5 ≈ **61½ hours**.
+- **~9 days.** `check_schedule` reads this workflow's own first `cron:` expression, takes its
+  interval (24 h), doubles it with a 6 h floor — *"GitHub drops and delays scheduled runs under
+  load, so twice an hourly interval is noise"* — and notes when the last scheduled run is older than
+  the result. So it arms at **48 h** and is asked only on `estate.yml`'s weekly Monday schedule, up
+  to **168 h** later. 48 + 168 = **216 hours**, and GitHub's own delay on *that* schedule widens it
+  rather than narrowing it.
+
+Neither mechanism is this repository's to fix or to depend on, and the asymmetry is the point: the
+fast one never looks at the schedule, and the one that does is asked weekly.
+
 Two runs of the snapshot never overlap. On CI that is `concurrency: snapshot-{store}` with
 `cancel-in-progress: false`; by hand it is `scripts/lock.sh`'s per-store lock. Both exist for the
 same reason: the retention prune lists snapshots and then deletes what it listed, so a second run
